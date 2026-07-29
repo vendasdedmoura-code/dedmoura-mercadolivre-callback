@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>D&D Moura — Mercado Livre</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f7fa; color: #13213c; }
+    main { width: min(520px, calc(100% - 40px)); padding: 32px; border-radius: 16px; background: #fff; box-shadow: 0 12px 40px #1020441a; text-align: center; }
+    h1 { margin: 0 0 12px; font-size: 24px; }
+    p { margin: 8px 0; line-height: 1.5; color: #53617a; }
+    .status { margin-top: 22px; padding: 14px; border-radius: 10px; background: #eef5ff; color: #174b89; }
+    .error { background: #fff0f0; color: #9b2020; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>D&amp;D Moura</h1>
+    <p>Retorno seguro da autorização do Mercado Livre.</p>
+    <p id="status" class="status">Validando a resposta e retornando ao sistema local…</p>
+  </main>
+  <script>
+    (() => {
+      const status = document.getElementById("status");
+      const source = new URLSearchParams(window.location.search);
+      const target = new URL("http://127.0.0.1:5050/api/mercado-livre/oauth/callback");
+      const allowed = ["code", "state", "error", "error_description"];
+
+      for (const key of allowed) {
+        const value = source.get(key);
+        if (value) target.searchParams.set(key, value);
+      }
+
+      const hasState = Boolean(source.get("state"));
+      const hasResult = Boolean(source.get("code") || source.get("error"));
+      if (!hasState || !hasResult) {
+        status.textContent = "Resposta inválida ou incompleta. Volte ao D&D Moura e inicie a conexão novamente.";
+        status.classList.add("error");
+        return;
+      }
+
+      window.location.replace(target.toString());
+    })();
+  </script>
+</body>
+</html>
